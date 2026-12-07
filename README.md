@@ -24,7 +24,7 @@ The plugin is a sidecar: it loads next to the bundled `subq` plugin and reuses t
 
 ## Provider identity
 
-Like the Microsoft Foundry sidecar, this plugin uses its own decimal provider ID. OpenClaw requires the plugin that owns a provider ID to own its Decision executor, so it cannot attach to the bundled `subq` provider. Both can load at the same time.
+This extension is standalone: it uses its own decimal provider ID. OpenClaw requires the plugin that owns a provider ID to own its Decision executor, so it cannot attach to the bundled `subq` provider. Both can load at the same time.
 
 ## Auth
 

@@ -4,9 +4,9 @@ Status: source implemented; offline tests pass and one live SubQ Snap 1.3 decisi
 
 ## Goal
 
-Give OpenClaw a second, independent Decision provider for the Control UI Decision picker, so decision work can keep running independently of other Decision providers. Model: SubQ Snap 1.3 (`subq-snap-1.3`) through the SubQ Decisions API (`POST https://api.subq.ai/v1/systemone`, Bearer auth).
+Give OpenClaw an independent Decision provider for the Control UI Decision picker. Model: SubQ Snap 1.3 (`subq-snap-1.3`) through the SubQ Decisions API (`POST https://api.subq.ai/v1/systemone`, Bearer auth).
 
-## Design (mirrors `microsoft-foundry-decision-extension`)
+## Design
 
 - Decimal plugin/provider ID `subq-decisions`, owned only by this sidecar. It never reuses `subq` (the bundled SubQ chat/decision plugin ID), so both can load side by side. Selector: `subq-decisions/subq-snap-1.3`.
 - Typed-only model row: `inference.chat: false`, `inference.decision` declares Boolean, Choice, Score; text input only; confidence `provider-specific`; limits `maxQuestions: 256`, `maxRequestTokens: 393216`; billing `tokens` at $0.04/1M input, $0 output (SubQ's published rates).
@@ -28,7 +28,7 @@ Give OpenClaw a second, independent Decision provider for the Control UI Decisio
    - Add `/home/one/openclaw/workspace/subq-decision-extension` to `plugins.load.paths`.
    - Add `subq-decisions` to `plugins.allow` and enable it in `plugins.entries`.
    - Reload (`plugins.reloadAndResume`) and check Gateway health for `subq-decisions`.
-   - Confirm `models.list` exposes `subq-decisions/subq-snap-1.3` under `decisionModels` while `microsoft-foundry-decisions/gpt-6-luna` stays listed.
+   - Confirm `models.list` exposes `subq-decisions/subq-snap-1.3` under `decisionModels`.
 7. Select it (`agents.defaults.decisionModel` or an agent override) only when the operator wants it, e.g. `subq-decisions/subq-snap-1.3`. Leave the existing Luna selection intact until then.
 8. Run one production `decision_evaluate` through the loaded plugin and verify provenance identifies `subq-decisions`.
 
