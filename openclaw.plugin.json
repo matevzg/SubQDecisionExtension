@@ -1,0 +1,61 @@
+{
+  "id": "subq-decisions",
+  "name": "SubQ Decisions",
+  "description": "OpenClaw Decision provider for SubQ Snap 1.2 using the SubQ Decisions API.",
+  "categories": ["models"],
+  "activation": { "onStartup": true },
+  "enabledByDefault": true,
+  "providers": ["subq-decisions"],
+  "contracts": {
+    "decisionProviders": ["subq-decisions"]
+  },
+  "modelCatalog": {
+    "providers": {
+      "subq-decisions": {
+        "api": "openai-responses",
+        "models": [
+          {
+            "id": "subq-snap-1.2",
+            "name": "SubQ Snap 1.2 (SubQ Decisions)",
+            "input": ["text"],
+            "inference": {
+              "chat": false,
+              "decision": {
+                "protocol": "subq-decisions",
+                "input": ["text"],
+                "reasoning": { "modes": ["auto"] },
+                "questions": {
+                  "boolean": { "probabilities": "boolean", "abstention": false },
+                  "choice": {
+                    "probabilities": "categorical",
+                    "abstention": false,
+                    "minOptions": 2,
+                    "maxOptions": 255
+                  },
+                  "score": {
+                    "probabilities": "categorical",
+                    "abstention": false,
+                    "minOptions": 2,
+                    "maxOptions": 10
+                  }
+                },
+                "confidence": "provider-specific",
+                "limits": { "maxQuestions": 128, "maxRequestTokens": 393216 },
+                "billing": {
+                  "unit": "tokens",
+                  "source": "provider-docs",
+                  "usdPerMillion": { "input": 0.04, "output": 0 }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

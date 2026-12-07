@@ -1,0 +1,47 @@
+{
+  "name": "openclaw-subq-decision-extension",
+  "version": "0.1.0",
+  "description": "OpenClaw Decision provider for SubQ Snap 1.2 via the SubQ Decisions API.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Matevž Gačnik",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matevzg/SubQDecisionExtension.git"
+  },
+  "homepage": "https://github.com/matevzg/SubQDecisionExtension#readme",
+  "bugs": {
+    "url": "https://github.com/matevzg/SubQDecisionExtension/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "subq",
+    "decision"
+  ],
+  "peerDependencies": {
+    "openclaw": "2026.11.10"
+  },
+  "files": [
+    "index.js",
+    "decision-provider.js",
+    "decision-provider.runtime.js",
+    "openclaw.plugin.json",
+    "README.md",
+    "PLAN.md",
+    "LICENSE",
+    "test"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.11.10",
+      "minGatewayVersion": ">=2026.11.10"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
