@@ -6,10 +6,11 @@ import {
 } from "openclaw/plugin-sdk/decisions";
 
 export const PROVIDER_ID = "subq-decisions";
-export const MODEL_IDS = Object.freeze(["subq-snap-1.2"]);
+export const MODEL_IDS = Object.freeze(["subq-snap-1.3"]);
 export const DEFAULT_MODEL_ID = MODEL_IDS[0];
-export const MAX_QUESTIONS = 128;
+export const MAX_QUESTIONS = 256;
 export const MAX_REQUEST_TOKENS = 393_216;
+export const MAX_CHOICE_OPTIONS = 2_500;
 export const DEFAULT_BASE_URL = "https://api.subq.ai/v1";
 export const ENDPOINT_PATH = "systemone";
 
@@ -19,7 +20,7 @@ export const DECISION_CAPABILITIES = Object.freeze({
   reasoning: { modes: ["auto"] },
   questions: {
     boolean: { probabilities: "boolean", abstention: false },
-    choice: { probabilities: "categorical", abstention: false, minOptions: 2, maxOptions: 255 },
+    choice: { probabilities: "categorical", abstention: false, minOptions: 2, maxOptions: MAX_CHOICE_OPTIONS },
     score: { probabilities: "categorical", abstention: false, minOptions: 2, maxOptions: 10 },
   },
   confidence: "provider-specific",
@@ -85,7 +86,7 @@ export function buildSubqDecisionPayload(batch, modelId = DEFAULT_MODEL_ID) {
   for (const question of Object.values(batch.questions)) {
     if (question.type === "choice") {
       const options = Object.keys(question.criteria).length;
-      if (options < 2 || options > 255) return undefined;
+      if (options < 2 || options > MAX_CHOICE_OPTIONS) return undefined;
     }
     if (question.type === "score") {
       const levels = question.criteria.length;
