@@ -9,6 +9,7 @@ import {
   decodeSubqDecisionResponse,
   DEFAULT_BASE_URL,
   isSubqBaseUrl,
+  MAX_CHOICE_OPTIONS,
   MAX_QUESTIONS,
   MODEL_IDS,
   PROVIDER_ID,
@@ -42,7 +43,7 @@ const batch = {
 
 function makeResponse(overrides = {}) {
   return {
-    model: "subq-snap-1.2",
+    model: "subq-snap-1.3",
     answers: {
       predicate: { type: "noul", noul: 0.98 },
       route: {
@@ -66,7 +67,7 @@ function makeResponse(overrides = {}) {
 
 test("manifest exposes a single typed-only SubQ Snap decision model", () => {
   assert.equal(PROVIDER_ID, "subq-decisions");
-  assert.deepEqual(MODEL_IDS, ["subq-snap-1.2"]);
+  assert.deepEqual(MODEL_IDS, ["subq-snap-1.3"]);
   assert.equal(manifest.id, PROVIDER_ID);
   assert.deepEqual(manifest.providers, [PROVIDER_ID]);
   assert.deepEqual(manifest.contracts.decisionProviders, [PROVIDER_ID]);
@@ -84,6 +85,7 @@ test("manifest exposes a single typed-only SubQ Snap decision model", () => {
     assert.deepEqual(Object.keys(inference.decision.questions).sort(), ["boolean", "choice", "score"]);
     assert.equal(inference.decision.input.includes("image"), false);
     assert.equal(inference.decision.limits.maxQuestions, MAX_QUESTIONS);
+    assert.equal(inference.decision.questions.choice.maxOptions, MAX_CHOICE_OPTIONS);
   }
 });
 
@@ -135,7 +137,7 @@ test("sidecar registers only Decision and reuses the SubQ provider auth through 
     config,
     capability: "decision",
     workspaceDir: "/workspace/test-agent",
-    model: { provider: PROVIDER_ID, id: "subq-snap-1.2" },
+    model: { provider: PROVIDER_ID, id: "subq-snap-1.3" },
     apiKey: synthetic.apiKey,
     authMode: synthetic.mode,
   });
@@ -161,7 +163,7 @@ test("base URL validation accepts only the SubQ HTTPS origin", () => {
 test("typed batch encodes and decodes the SubQ Snap model", () => {
   assert.equal(validateDecisionBatchV2(batch), true);
   const request = buildSubqDecisionPayload(batch);
-  assert.equal(request.model, "subq-snap-1.2");
+  assert.equal(request.model, "subq-snap-1.3");
   assert.equal(request.state, batch.state.text);
   assert.equal(request.questions.predicate.type, "noul");
   assert.deepEqual(Object.keys(request.questions.route.criteria), ["support", "billing"]);
@@ -169,7 +171,7 @@ test("typed batch encodes and decodes the SubQ Snap model", () => {
 
   const result = decodeSubqDecisionResponse(batch, makeResponse());
   assert.ok(result);
-  assert.equal(result.model, "subq-snap-1.2");
+  assert.equal(result.model, "subq-snap-1.3");
   assert.equal(result.answers.predicate.probabilityTrue, 0.98);
   assert.equal(result.answers.route.choice, "support");
   assert.deepEqual(result.answers.urgency.probabilities, [0.1, 0.7, 0.2]);
@@ -177,8 +179,8 @@ test("typed batch encodes and decodes the SubQ Snap model", () => {
 });
 
 test("decoder rejects wrong models, missing answers, and invalid probabilities or confidence", () => {
-  assert.equal(decodeSubqDecisionResponse(batch, makeResponse(), "subq-snap-1.1"), undefined);
-  assert.equal(decodeSubqDecisionResponse(batch, { ...makeResponse(), model: "subq-snap-1.1" }), undefined);
+  assert.equal(decodeSubqDecisionResponse(batch, makeResponse(), "subq-snap-1.2"), undefined);
+  assert.equal(decodeSubqDecisionResponse(batch, { ...makeResponse(), model: "subq-snap-1.2" }), undefined);
   const missing = makeResponse();
   delete missing.answers.route;
   assert.equal(decodeSubqDecisionResponse(batch, missing), undefined);
@@ -209,5 +211,10 @@ test("payload builder enforces model, question, and option limits", () => {
     questions: { route: { type: "choice", criteria: { only: "One option." } } },
   };
   assert.equal(buildSubqDecisionPayload(oneOption), undefined);
+  const manyOptions = Object.fromEntries(Array.from({ length: MAX_CHOICE_OPTIONS }, (_, index) => [`o${index}`, `Option ${index}.`]));
+  const maxChoice = { state: { type: "text", text: "x" }, questions: { route: { type: "choice", criteria: manyOptions } } };
+  assert.ok(buildSubqDecisionPayload(maxChoice));
+  const tooManyOptions = { ...maxChoice, questions: { route: { type: "choice", criteria: { ...manyOptions, overflow: "One too many." } } } };
+  assert.equal(buildSubqDecisionPayload(tooManyOptions), undefined);
   assert.equal(buildSubqDecisionPayload({ state: { type: "text", text: "x" }, questions: {} }), undefined);
 });
