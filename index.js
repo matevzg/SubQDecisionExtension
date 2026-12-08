@@ -68,8 +68,8 @@ function createDecisionProviderDefinition(api) {
 
 export default definePluginEntry({
   id: PROVIDER_ID,
-  name: "SubQ Decisions",
-  description: "OpenClaw Decision provider for SubQ Snap 1.3 using the existing SubQ API-key profile.",
+  name: "SubQ Decision Provider",
+  description: "OpenClaw SubQ Snap decision model provider",
   register(api) {
     api.registerDecisionProvider({
       ...subqDecisionProvider,
